@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Calligraffitti&family=Gabarito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="/static/images/logo.png" rel="icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            berkshire: ['"Berkshire Swash"', 'cursive'],
+            calli: ['"Calligraffitti"', 'cursive'],
+            gabarito: ['"Gabarito"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="font-gabarito text-md md:text-base bg-gray-50">
+  <div class="flex flex-col">
+        <!-- Header -->
+        <div class="fixed top-0 h-20 z-50 w-full flex flex-row gap-4 bg-white shadow-xl justify-between items-center p-2 transition-all duration-1000">
+            <div class="flex flex-row gap-2 p-4 items-center">
+                <div class="w-12 h-12 rounded-full border-2 border-yellow-400 bg-[url('/static/images/logo.png')] bg-cover bg-center"></div>
+                <div class="font-berkshire font-bold text-2xl">EazyStay</div>
+            </div>
+        </div>
+
+        <div class="flex flex-row text-sm sm:text-base mt-20">
+            <!-- Sidebar -->
+            <div class="md:flex md:flex-col w-72 gap-2 p-7 justify-start bg-gradient-to-r from-amber-300 to-amber-500 hidden">
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Personal Info</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">User Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Booking Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Room Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Report Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Content Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Feedback Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Notification Management</a></div>
+                <div class="transition-transform duration-300 font-semibold hover:bg-white hover:scale-105 p-2 rounded-2xl"><a href="#">Backup & Restore</a></div>
+                <div class="transition-transform duration-300 rounded-2xl hover:bg-white hover:scale-105"><button id="side-logout" class="font-semibold p-2">Logout</button></div>
+            </div>
+
+      <!-- Main Content -->
+      <div class="flex flex-col w-full p-6 space-y-6">
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+          <div class="bg-white rounded-xl p-6 shadow-md border-l-4 border-amber-500">
+            <p class="text-gray-600 text-sm">Total Bookings</p>
+            <p id="totalBookings" class="text-2xl font-bold text-gray-800">0</p>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-md border-l-4 border-amber-500">
+            <p class="text-gray-600 text-sm">Total Users</p>
+            <p id="totalUsers" class="text-2xl font-bold text-gray-800">0</p>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-md border-l-4 border-amber-500">
+            <p class="text-gray-600 text-sm">Ongoing</p>
+            <p id="ongoingBookings" class="text-2xl font-bold text-gray-800">0</p>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-md border-l-4 border-amber-500">
+            <p class="text-gray-600 text-sm">Total Revenue</p>
+            <p id="totalRevenue" class="text-2xl font-bold text-gray-800">₹0</p>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-md border-l-4 border-amber-500">
+            <p class="text-gray-600 text-sm">Cancelled</p>
+            <p id="cancelledBookings" class="text-2xl font-bold text-gray-800">0</p>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-6 shadow-md">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-semibold text-gray-800">Bookings Overview</h3>
+              <select id="bookingsFilter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <canvas id="bookingsChart" width="50" height="25"></canvas>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 shadow-md">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-semibold text-gray-800">Revenue Overview</h3>
+              <select id="revenueFilter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <canvas id="revenueChart" width="50" height="25"></canvas>
+          </div>
+        </div>
+
+        <!-- Pie Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-6 shadow-md">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Booking Status Distribution</h3>
+            <canvas id="statusPieChart" width="300" height="300"></canvas>
+          </div>
+          <div class="bg-white rounded-xl p-6 shadow-md">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Room Type Bookings</h3>
+            <canvas id="roomTypePieChart" width="300" height="300"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Bookings Table -->
+        <div class="bg-white rounded-xl p-6 shadow-md">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Bookings</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Booking ID</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Customer</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Room</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Check-in</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Status</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="recentBookingsTable" class="divide-y divide-gray-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
